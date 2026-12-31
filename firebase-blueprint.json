@@ -1,0 +1,325 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Computer hardware product listed in Perfect Computer's online catalog.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Laptops", "MacBooks", "Desktops", "Workstations", "Accessories"]
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Refurbished A+", "Like New", "Brand New"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "mrp": {
+          "type": "number"
+        },
+        "competitorPrice": {
+          "type": "number"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "reviewCount": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "ram": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "storage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "processor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "warrantyMonths": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 800
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "modelType": {
+          "type": "string",
+          "enum": ["laptop", "macbook", "thinkpad", "desktop", "accessory"]
+        },
+        "accentColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "highlights": {
+          "type": "array"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sku",
+        "title",
+        "brand",
+        "category",
+        "condition",
+        "price",
+        "mrp",
+        "competitorPrice",
+        "rating",
+        "reviewCount",
+        "stock",
+        "ram",
+        "storage",
+        "processor",
+        "display",
+        "warrantyMonths",
+        "description",
+        "imageUrl",
+        "modelType",
+        "accentColor",
+        "highlights",
+        "featured",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order containing PII restricted strictly to order owner and store admin.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9+\\-\\s]+$"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 260
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "UPI_ON_DELIVERY", "STORE_PICKUP"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "userId",
+        "customerName",
+        "phone",
+        "address",
+        "pincode",
+        "paymentMethod",
+        "status",
+        "totalAmount",
+        "itemCount",
+        "itemsSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit store administrator access record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Competitor": {
+      "title": "Competitor",
+      "description": "Local Sion and Mumbai competitor benchmark record managed by store admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "area": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "warrantyMonths": {
+          "type": "number"
+        },
+        "avgDiscountPercent": {
+          "type": "number"
+        },
+        "hasOnlineStore": {
+          "type": "boolean"
+        },
+        "hasCod": {
+          "type": "boolean"
+        },
+        "has3dPreview": {
+          "type": "boolean"
+        },
+        "strength": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "gap": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "area",
+        "distanceKm",
+        "warrantyMonths",
+        "avgDiscountPercent",
+        "hasOnlineStore",
+        "hasCod",
+        "has3dPreview",
+        "strength",
+        "gap",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin allowlist records."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog writable strictly by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer order records containing PII restricted to owner and admin."
+    },
+    "/competitors/{competitorId}": {
+      "schema": { "$ref": "#/entities/Competitor" },
+      "description": "Sion Mumbai local competitor analysis matrix writable strictly by admins."
+    }
+  }
+}

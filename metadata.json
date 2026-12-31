@@ -1,0 +1,6 @@
+{
+  "name": "Perfect Computer — Sion Mumbai",
+  "description": "Online store, interactive 3D hardware showcase, local competitor price benchmark, and admin management panel for Perfect Computer in Sion, Mumbai.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

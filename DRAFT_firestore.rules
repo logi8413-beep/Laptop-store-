@@ -1,0 +1,210 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'logi8413@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'sku', 'title', 'brand', 'category', 'condition', 'price', 'mrp',
+          'competitorPrice', 'rating', 'reviewCount', 'stock', 'ram', 'storage',
+          'processor', 'display', 'warrantyMonths', 'description', 'imageUrl',
+          'modelType', 'accentColor', 'highlights', 'featured', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sku', 'title', 'brand', 'category', 'condition', 'price', 'mrp',
+          'competitorPrice', 'rating', 'reviewCount', 'stock', 'ram', 'storage',
+          'processor', 'display', 'warrantyMonths', 'description', 'imageUrl',
+          'modelType', 'accentColor', 'highlights', 'featured', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 40 && data.sku.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.brand is string && data.brand.size() >= 2 && data.brand.size() <= 40
+        && data.category in ['Laptops', 'MacBooks', 'Desktops', 'Workstations', 'Accessories']
+        && data.condition in ['Refurbished A+', 'Like New', 'Brand New']
+        && data.price is number && data.price > 0 && data.price <= 2000000
+        && data.mrp is number && data.mrp >= data.price && data.mrp <= 3000000
+        && data.competitorPrice is number && data.competitorPrice > 0 && data.competitorPrice <= 3000000
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 100000
+        && data.stock is number && data.stock >= 0 && data.stock <= 10000
+        && data.ram is string && data.ram.size() >= 1 && data.ram.size() <= 40
+        && data.storage is string && data.storage.size() >= 1 && data.storage.size() <= 40
+        && data.processor is string && data.processor.size() >= 1 && data.processor.size() <= 80
+        && data.display is string && data.display.size() >= 1 && data.display.size() <= 60
+        && data.warrantyMonths is number && data.warrantyMonths >= 0 && data.warrantyMonths <= 60
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 800
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 300
+        && data.modelType in ['laptop', 'macbook', 'thinkpad', 'desktop', 'accessory']
+        && data.accentColor is string && data.accentColor.size() >= 4 && data.accentColor.size() <= 16
+        && data.highlights is list && data.highlights.size() <= 6 && (data.highlights.size() == 0 || data.highlights[0] is string)
+        && data.featured is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderCode', 'userId', 'customerName', 'phone', 'address', 'pincode',
+          'paymentMethod', 'status', 'totalAmount', 'itemCount', 'itemsSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderCode', 'userId', 'customerName', 'phone', 'address', 'pincode',
+          'paymentMethod', 'status', 'totalAmount', 'itemCount', 'itemsSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 32 && data.orderCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 && data.phone.matches('^[0-9+\\-\\s]+$')
+        && data.address is string && data.address.size() >= 8 && data.address.size() <= 260
+        && data.pincode is string && data.pincode.matches('^[0-9]{6}$')
+        && data.paymentMethod in ['COD', 'UPI_ON_DELIVERY', 'STORE_PICKUP']
+        && data.status in ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
+        && data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 5000000
+        && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 50
+        && data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompetitor(data) {
+      return data.keys().hasAll([
+          'name', 'area', 'distanceKm', 'warrantyMonths', 'avgDiscountPercent',
+          'hasOnlineStore', 'hasCod', 'has3dPreview', 'strength', 'gap',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'area', 'distanceKm', 'warrantyMonths', 'avgDiscountPercent',
+          'hasOnlineStore', 'hasCod', 'has3dPreview', 'strength', 'gap',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.area is string && data.area.size() >= 2 && data.area.size() <= 80
+        && data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 100
+        && data.warrantyMonths is number && data.warrantyMonths >= 0 && data.warrantyMonths <= 60
+        && data.avgDiscountPercent is number && data.avgDiscountPercent >= 0 && data.avgDiscountPercent <= 90
+        && data.hasOnlineStore is bool
+        && data.hasCod is bool
+        && data.has3dPreview is bool
+        && data.strength is string && data.strength.size() >= 3 && data.strength.size() <= 160
+        && data.gap is string && data.gap.size() >= 3 && data.gap.size() <= 160
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // Explicit admin allowlist locked against client privilege escalation
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isSignedIn() && request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Public catalog read; strictly admin-only mutations
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sku', 'title', 'brand', 'category', 'condition', 'price', 'mrp',
+          'competitorPrice', 'rating', 'reviewCount', 'stock', 'ram', 'storage',
+          'processor', 'display', 'warrantyMonths', 'description', 'imageUrl',
+          'modelType', 'accentColor', 'highlights', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // PII-isolated order records
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.userId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().orderCode == existing().orderCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Local competitor intelligence matrix
+    match /competitors/{competitorId} {
+      allow get: if isValidId(competitorId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(competitorId)
+        && isValidCompetitor(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(competitorId)
+        && isValidCompetitor(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'area', 'distanceKm', 'warrantyMonths', 'avgDiscountPercent',
+          'hasOnlineStore', 'hasCod', 'has3dPreview', 'strength', 'gap',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(competitorId);
+    }
+  }
+}
